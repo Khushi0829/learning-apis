@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+    <h2>User List </h2>
+
+    <table border="1" id="userTable">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+        </tr>
+    </table>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            loadUsers();
+        });
+
+
+        async function loadUsers() {
+            let res = await fetch("http://localhost/learning-apis/api/users.php");
+            let data = await res.json();
+
+            let table = document.getElementById("userTable");
+
+            //     if (data.status) {
+            //         data.users.forEach(user => {
+            //             let row = `<tr> 
+            //         <td>${user.id}</td>
+            //         <td>${user.name}</td>
+            //         <td>${user.email}</td>
+            //         </tr>`;
+
+            //             table.innerHTML += row;
+            //         });
+            //     } else {
+            //         alert(data.message);
+            //     }
+            // } catch (error) {
+            //     console.log("Error loading users:", error);
+            // }
+
+            table.innerHTML = `
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        `;
+
+            data.users.forEach(user => {
+                let row = `<tr>
+            <td>${user.id}</td>
+            <td  id = "name-${user.id}"> ${user.name}</td>
+            <td>${user.email}</td>
+            <td>
+                <button onclick="updateUser(${user.id})" style="background-color: transparent; border: none">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+
+                <button onclick="deleteUser(${user.id})" style="background-color: transparent; border: none">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>`;
+                table.innerHTML += row;
+            });
+        }
+    </script>
+
+    <script>
+        async function updateUser(id) {
+
+            let nameCell = document.getElementById("name-" + id);
+            let button = event.currentTarget;
+            let icon = button.querySelector("i");
+
+            // If not editing → enable edit mode
+            if (!nameCell.isContentEditable) {
+
+                nameCell.contentEditable = "true";
+                nameCell.focus();
+
+                icon.classList.remove("fa-pen-to-square");
+                icon.classList.add("fa-check");
+
+                return;
+            }
+
+            // If already editing → SAVE
+            let newName = nameCell.innerText.trim();
+
+
+            let res = await fetch("http://localhost/learning-apis/api/update-user.php", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: id,
+                    name: newName
+                })
+            });
+            let data = await res.json();
+            alert(data.message);
+
+            if (data.status) {
+                nameCell.contentEditable = "false";
+                icon.classList.remove("fa-check");
+                icon.classList.add("fa-pen-to-square");
+            }
+        }
+
+        // delete user
+
+        async function deleteUser(id) {
+
+            if (!confirm("Are you sure?")) return;
+
+            let res = await fetch("http://localhost/learning-apis/api/delete-user.php", {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    id: id
+                })
+            });
+
+            let data = await res.json();
+            alert(data.message);
+            loadUsers(); //reload users
+
+        }
+
+
+    </script>
+
+</body>
+
+</html>

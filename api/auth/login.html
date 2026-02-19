@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <form id="loginForm" action="http://localhost/learning-apis/api/auth/login.php" method="POST">
+        <input type="text" name="email" placeholder="email" required> <br> <br>
+        <input type="text" name="password" placeholder="password" required> <br> <br>
+        <button type="submit"> login</button>
+        <button onclick="window.location.href = 'test-register.html'">Register</button>
+
+    </form>
+
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const email = document.querySelector("[name='email']").value;
+            const password = document.querySelector("[name='password']").value;
+
+            fetch("http://localhost/learning-apis/api/auth/login.php", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+
+                    if (data.status) {
+                        window.location.href = data.url;
+                    }
+                })
+        });
+    </script>
+</body>
+
+</html>
